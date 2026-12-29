@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ghibli">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f7752" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CoinQuest" />
+  <title>CoinQuest — Personal Finance Studio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Decorative atmospheric layer (changes per theme) -->
+  <div class="theme-backdrop" aria-hidden="true">
+    <div class="ghibli-cloud cloud-1"></div>
+    <div class="ghibli-cloud cloud-2"></div>
+    <div class="pixel-stars"></div>
+    <div class="anime-speedlines"></div>
+  </div>
+
+  <!-- Sticky Top App Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-emblem" id="brand-emblem" aria-hidden="true">🌿</div>
+        <div class="brand-text">
+          <h1 class="brand-title" id="brand-title">CoinQuest</h1>
+          <span class="brand-subtitle" id="dataset-status">No data loaded · Private local mode</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <!-- Live Theme Switcher -->
+        <div class="theme-switcher" role="group" aria-label="Choose artistic theme">
+          <button class="theme-btn active" data-theme-pick="ghibli" title="Studio Ghibli Meadow">
+            <span class="theme-ico">🌿</span><span class="theme-label">Ghibli</span>
+          </button>
+          <button class="theme-btn" data-theme-pick="pixel" title="16-bit Pixel RPG Ledger">
+            <span class="theme-ico">👾</span><span class="theme-label">Pixel RPG</span>
+          </button>
+          <button class="theme-btn" data-theme-pick="anime" title="Anime Manga Pop">
+            <span class="theme-ico">⚡</span><span class="theme-label">Anime</span>
+          </button>
+          <button class="theme-btn" data-theme-pick="studio" title="Clean Looker Studio Style">
+            <span class="theme-ico">📐</span><span class="theme-label">Studio</span>
+          </button>
+        </div>
+
+        <div class="action-group">
+          <button class="btn btn-icon-only hidden" id="quick-sync-btn" title="Sync live from Google Sheets">
+            <span class="sync-spin">↻</span>
+          </button>
+          <button class="btn btn-primary" id="open-data-hub-btn">
+            <span>⇄</span><span>Data &amp; Sync</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Second bar: Month switcher + Section jump tabs -->
+    <div class="subbar">
+      <div class="month-pills" id="month-pills" role="tablist" aria-label="Select Month"></div>
+      <div class="view-pills" id="view-pills" role="tablist" aria-label="Dashboard sections">
+        <button class="view-pill active" data-view="all">All Panels</button>
+        <button class="view-pill" data-view="core">Report</button>
+        <button class="view-pill" data-view="budgets">Budgets</button>
+        <button class="view-pill" data-view="cards">Cards</button>
+        <button class="view-pill" data-view="cashflow">Cashflow</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Empty / Welcome Onboarding State -->
+    <section class="empty-state hidden" id="empty-state">
+      <div class="empty-card">
+        <div class="empty-art" id="empty-art">🍃✨</div>
+        <h2 id="empty-heading">Welcome to CoinQuest</h2>
+        <p class="empty-lead">
+          Your finances stay <strong>100% private in your browser</strong> — nothing is ever uploaded to GitHub or external servers.
+          Load your <code>My_Finance_Tracker</code> data via CSV, JSON bundle, or connect your private Google Apps Script for 1-tap iPhone refresh.
+        </p>
+        <div class="empty-actions">
+          <label class="btn btn-primary btn-lg file-label">
+            <span>📂</span><span>Import CSV / JSON Bundle</span>
+            <input type="file" id="welcome-file-input" accept=".csv,.json,text/csv,application/json" multiple hidden />
+          </label>
+          <button class="btn btn-secondary btn-lg" id="welcome-sync-btn">
+            <span>☁️</span><span>Connect Live Google Sheet</span>
+          </button>
+          <button class="btn btn-ghost btn-lg" id="welcome-demo-btn">
+            <span>🎮</span><span>Try Sample Demo Data</span>
+          </button>
+        </div>
+        <div class="dropzone" id="welcome-dropzone">
+          Drop <code>sheet1.csv</code>, <code>budgets.csv</code>, or <code>my-finance-tracker-bundle.json</code> anywhere here
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Content -->
+    <div id="dashboard-root" class="hidden">
+      <!-- Active Cross-Filter Banner -->
+      <section class="filter-bar hidden" id="active-filter-bar" aria-live="polite">
+        <div class="filter-bar-left">
+          <span class="filter-badge-title">Active Filter</span>
+          <div class="filter-chips" id="active-filter-chips"></div>
+        </div>
+        <div class="filter-bar-right">
+          <span class="filter-summary" id="active-filter-summary"></span>
+          <button class="btn btn-sm btn-ghost" id="clear-filters-btn">Clear all ✕</button>
+        </div>
+      </section>
+
+      <!-- KPI Hero Cards (3 Looker Studio Scorecards + MoM Delta) -->
+      <section class="kpi-grid" id="kpi-section" data-panel-group="core">
+        <article class="card kpi-card kpi-income" id="kpi-income-card">
+          <div class="kpi-top">
+            <span class="kpi-label" data-label-key="income">Income Amount</span>
+            <span class="kpi-icon" aria-hidden="true">💰</span>
+          </div>
+          <div class="kpi-value" id="kpi-income-val">HK$0.00</div>
+          <div class="kpi-foot">
+            <span class="delta-pill" id="kpi-income-delta">—</span>
+            <span class="kpi-meta" id="kpi-income-meta">0 entries</span>
+          </div>
+        </article>
+
+        <article class="card kpi-card kpi-expense" id="kpi-expense-card">
+          <div class="kpi-top">
+            <span class="kpi-label" data-label-key="expense">Expense Amount</span>
+            <span class="kpi-icon" aria-hidden="true">🔥</span>
+          </div>
+          <div class="kpi-value" id="kpi-expense-val">HK$0.00</div>
+          <div class="kpi-foot">
+            <span class="delta-pill" id="kpi-expense-delta">—</span>
+            <span class="kpi-meta" id="kpi-expense-meta">0 expenses</span>
+          </div>
+        </article>
+
+        <article class="card kpi-card kpi-net" id="kpi-net-card">
+          <div class="kpi-top">
+            <span class="kpi-label" data-label-key="net">Net Expense</span>
+            <span class="kpi-icon" aria-hidden="true">🛡️</span>
+          </div>
+          <div class="kpi-value" id="kpi-net-val">HK$0.00</div>
+          <div class="kpi-foot">
+            <span class="delta-pill" id="kpi-net-delta">—</span>
+            <span class="kpi-meta" id="kpi-net-meta">After refunds &amp; splits</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Core Looker Studio Charts Grid (Donut + Daily Trend) -->
+      <section class="charts-grid" data-panel-group="core">
+        <!-- Category Donut Chart -->
+        <article class="card panel-card donut-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-label-key="donutTitle">Spend by Category</h2>
+              <p class="panel-hint">Tap any slice or category to inspect its transactions</p>
+            </div>
+            <button class="btn btn-xs btn-ghost hidden" id="clear-cat-btn">Reset slice</button>
+          </div>
+          <div class="donut-layout">
+            <div class="donut-svg-wrap" id="donut-chart-wrap"></div>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </article>
+
+        <!-- Daily Expense Area / Bar Chart -->
+        <article class="card panel-card daily-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-label-key="dailyTitle">Daily Expense Timeline</h2>
+              <p class="panel-hint">Tap any date spike to drill into that day's receipts</p>
+            </div>
+            <div class="mini-toggle" role="group" aria-label="Chart style">
+              <button class="mini-toggle-btn active" data-daily-mode="area">Area</button>
+              <button class="mini-toggle-btn" data-daily-mode="bar">Bars</button>
+            </div>
+          </div>
+          <div class="daily-svg-wrap" id="daily-chart-wrap"></div>
+          <div class="chart-tooltip hidden" id="chart-tooltip" role="tooltip"></div>
+        </article>
+      </section>
+
+      <!-- Instant Drill-Down Spotlight Card (appears when clicking a Date or Category!) -->
+      <section class="card drilldown-spotlight hidden" id="drilldown-spotlight" data-panel-group="core">
+        <div class="drilldown-head">
+          <div>
+            <span class="drilldown-kicker" id="drilldown-kicker">DRILL-DOWN</span>
+            <h3 class="drilldown-title" id="drilldown-title">Selected Slice</h3>
+          </div>
+          <div class="drilldown-right">
+            <span class="drilldown-total" id="drilldown-total">HK$0.00</span>
+            <button class="btn btn-xs btn-ghost" id="close-drilldown-btn">Close ✕</button>
+          </div>
+        </div>
+        <div class="drilldown-list" id="drilldown-list"></div>
+      </section>
+
+      <!-- Detailed Transactions Explorer (Looker Studio Table, Upgraded!) -->
+      <section class="card panel-card tx-panel" id="transactions-section" data-panel-group="core">
+        <div class="panel-header tx-header">
+          <div>
+            <h2 class="panel-title" data-label-key="txTitle">Transaction Ledger</h2>
+            <p class="panel-hint" id="tx-count-summary">0 transactions</p>
+          </div>
+          <div class="scope-tabs" id="tx-scope-tabs" role="tablist">
+            <button class="scope-tab active" data-scope="expenses">Expenses</button>
+            <button class="scope-tab" data-scope="all">All Activity</button>
+            <button class="scope-tab" data-scope="credits">Income &amp; Refunds</button>
+            <button class="scope-tab" data-scope="transfers">Transfers</button>
+          </div>
+        </div>
+
+        <div class="tx-toolbar">
+          <div class="search-wrap">
+            <span class="search-ico" aria-hidden="true">🔍</span>
+            <input type="search" id="tx-search" placeholder="Search vendor, item, card, category..." autocomplete="off" />
+          </div>
+          <div class="tx-sort-wrap">
+            <select id="tx-sort" aria-label="Sort transactions">
+              <option value="amount-desc">Amount: High → Low</option>
+              <option value="amount-asc">Amount: Low → High</option>
+              <option value="date-desc">Date: Newest first</option>
+              <option value="date-asc">Date: Oldest first</option>
+              <option value="vendor-asc">Vendor: A → Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tx-table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Transaction Detail</th>
+                <th>Category</th>
+                <th>Card / Method</th>
+                <th class="num-col">Amount (HKD)</th>
+              </tr>
+            </thead>
+            <tbody id="tx-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile-friendly card list (shown on small screens) -->
+        <div class="tx-mobile-list" id="tx-mobile-list"></div>
+
+        <div class="tx-pagination" id="tx-pagination">
+          <span class="page-info" id="tx-page-info">1 - 20 / 100</span>
+          <div class="page-btns">
+            <button class="btn btn-xs btn-ghost" id="tx-prev-btn">← Prev</button>
+            <button class="btn btn-xs btn-ghost" id="tx-next-btn">Next →</button>
+            <button class="btn btn-xs btn-ghost" id="tx-showall-btn">Show all</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Budgets vs Actual Panel (from Budgets tab) -->
+      <section class="card panel-card budgets-panel" id="budgets-section" data-panel-group="budgets">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" data-label-key="budgetTitle">Budgets vs. Actual</h2>
+            <p class="panel-hint" id="budget-subtitle">Monthly targets from your Budgets tab</p>
+          </div>
+          <label class="rule-toggle" title="Toggle between your Budgets tab rules (net of paybacks, excl. foreign currency & PASMO, HK$500 Uber allowance) vs. Raw Gross Expense">
+            <input type="checkbox" id="budget-rules-toggle" checked />
+            <span class="toggle-track"></span>
+            <span class="toggle-text">Sheet Budget Rules</span>
+          </label>
+        </div>
+
+        <div class="budget-summary-strip" id="budget-summary-strip"></div>
+        <div class="budget-list" id="budget-list"></div>
+        <p class="budget-footnote" id="budget-footnote"></p>
+      </section>
+
+      <!-- Lower 2-Col Grid: Payment Methods & Cards + Cashflow & Net Expense Bridge -->
+      <section class="lower-grid">
+        <!-- Payment Method & Card Breakdown -->
+        <article class="card panel-card cards-panel" id="cards-section" data-panel-group="cards">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-label-key="cardsTitle">Cards &amp; Payment Methods</h2>
+              <p class="panel-hint">Tap any card or method to filter transactions</p>
+            </div>
+            <div class="mini-toggle" role="group" aria-label="Breakdown mode">
+              <button class="mini-toggle-btn active" data-card-mode="account">Card / Account</button>
+              <button class="mini-toggle-btn" data-card-mode="method">Payment Type</button>
+            </div>
+          </div>
+          <div class="hbar-list" id="cards-hbar-list"></div>
+        </article>
+
+        <!-- Cashflow & Net Expense Bridge -->
+        <article class="card panel-card cashflow-panel" id="cashflow-section" data-panel-group="cashflow">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" data-label-key="cashflowTitle">Gross → Net Expense Bridge</h2>
+              <p class="panel-hint">How refunds, split-bill paybacks &amp; transfers lower your true spend</p>
+            </div>
+          </div>
+          <div class="bridge-visual" id="cashflow-bridge"></div>
+          <div class="bridge-details" id="cashflow-details"></div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <!-- Transaction Detail Modal -->
+  <div class="modal-backdrop hidden" id="tx-modal" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="tx-modal-title">Transaction Detail</h3>
+        <button class="btn btn-xs btn-ghost" data-close-modal="tx-modal">✕</button>
+      </div>
+      <div class="modal-body" id="tx-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Data & Live Sync Hub Modal -->
+  <div class="modal-backdrop hidden" id="data-hub-modal" role="dialog" aria-modal="true" aria-labelledby="data-hub-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h3 id="data-hub-title">Data &amp; Live Google Sheets Sync</h3>
+        <button class="btn btn-xs btn-ghost" data-close-modal="data-hub-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Section 1: Live Apps Script Sync -->
+        <div class="hub-section">
+          <h4>☁️ 1-Tap Live Sync (Google Apps Script)</h4>
+          <p class="hub-desc">
+            Deploy the tiny <code>apps-script/Code.gs</code> script inside your <code>My_Finance_Tracker</code> Google Sheet once, paste your private Web App URL &amp; secret token below, and tap Sync anytime on iPhone or Mac.
+          </p>
+          <div class="form-grid">
+            <label class="field">
+              <span>Apps Script Web App URL</span>
+              <input type="url" id="sync-url-input" placeholder="https://script.google.com/macros/s/.../exec" />
+            </label>
+            <label class="field">
+              <span>Secret Token</span>
+              <input type="password" id="sync-token-input" placeholder="Your personal secret key" />
+            </label>
+          </div>
+          <div class="hub-btn-row">
+            <button class="btn btn-primary" id="save-and-sync-btn">↻ Save &amp; Sync Now</button>
+            <button class="btn btn-ghost" id="show-script-guide-btn">📜 View Setup Guide</button>
+          </div>
+          <div class="sync-status-msg hidden" id="sync-status-msg"></div>
+
+          <details class="script-details" id="script-guide-details">
+            <summary>4-step Google Apps Script setup</summary>
+            <ol class="guide-steps">
+              <li>Open <strong>My_Finance_Tracker</strong> in Google Sheets → click <strong>Extensions → Apps Script</strong>.</li>
+              <li>Paste the contents of <code>apps-script/Code.gs</code> and set your own <code>SECRET_TOKEN</code>.</li>
+              <li>Click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em> — protected by your secret token).</li>
+              <li>Copy the Web App URL and paste it above along with your token!</li>
+            </ol>
+          </details>
+        </div>
+
+        <hr class="hub-divider" />
+
+        <!-- Section 2: Local CSV / JSON Import -->
+        <div class="hub-section">
+          <h4>📂 Local Import (Private Browser Storage)</h4>
+          <p class="hub-desc">
+            Import your exported <code>my-finance-tracker-bundle.json</code> (contains both Sheet1 &amp; Budgets), or upload <code>sheet1.csv</code> and <code>budgets.csv</code> directly.
+          </p>
+          <div class="hub-btn-row">
+            <label class="btn btn-secondary file-label">
+              <span>📄 Import CSV / JSON</span>
+              <input type="file" id="hub-file-input" accept=".csv,.json,text/csv,application/json" multiple hidden />
+            </label>
+            <button class="btn btn-ghost" id="export-bundle-btn">⬇ Export JSON Backup</button>
+            <button class="btn btn-ghost" id="load-demo-btn">🎮 Load Sample Demo</button>
+            <button class="btn btn-danger" id="clear-data-btn">🗑 Clear Local Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="app-footer">
+    <span>CoinQuest · 100% client-side private finance studio · Tip: On iPhone Safari tap <strong>Share → Add to Home Screen</strong></span>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
