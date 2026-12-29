@@ -1528,18 +1528,21 @@
     showToast(`Imported ${state.data.transactions.length} rows privately!`);
   }
 
-  async function runLiveSync() {
+  let lastAutoSyncAt = 0;
+
+  async function runLiveSync({ silent = false } = {}) {
     const url = (state.syncConfig.url || '').trim();
     const token = (state.syncConfig.token || '').trim();
     if (!url) {
-      openDataHub(true);
+      if (!silent) openDataHub(true);
       return;
     }
 
+    const prevCount = state.data?.transactions?.length || 0;
     const spin = $('.sync-spin');
     const statusEl = $('#sync-status-msg');
     if (spin) spin.classList.add('spinning');
-    if (statusEl) {
+    if (!silent && statusEl) {
       statusEl.className = 'sync-status-msg';
       statusEl.textContent = 'Syncing from Google Sheets...';
       statusEl.classList.remove('hidden');
@@ -1572,20 +1575,29 @@
         transactions: payload.transactions,
         budgets: payload.budgets || [],
       });
+      lastAutoSyncAt = Date.now();
 
-      if (statusEl) {
+      const newCount = state.data.transactions.length;
+      if (!silent && statusEl) {
         statusEl.className = 'sync-status-msg ok';
-        statusEl.textContent = `Synced ${state.data.transactions.length} transactions & ${state.data.budgets.length} budgets!`;
+        statusEl.textContent = `Synced ${newCount} transactions & ${state.data.budgets.length} budgets!`;
       }
       renderApp();
-      showToast(`Live sync complete (${state.data.transactions.length} rows)`);
-    } catch (err) {
-      const msg = `Sync failed: ${err.message}. Check your Apps Script URL, deployment access ("Anyone"), and secret token.`;
-      if (statusEl) {
-        statusEl.className = 'sync-status-msg err';
-        statusEl.textContent = msg;
+      if (!silent) {
+        showToast(`Live sync complete (${newCount} rows)`);
+      } else if (newCount !== prevCount) {
+        const diff = newCount - prevCount;
+        showToast(diff > 0 ? `Synced +${diff} new transaction${diff === 1 ? '' : 's'}!` : `Synced (${newCount} rows)`);
       }
-      showToast('Live sync failed — check Data & Sync');
+    } catch (err) {
+      if (!silent) {
+        const msg = `Sync failed: ${err.message}. Check your Apps Script URL, deployment access ("Anyone"), and secret token.`;
+        if (statusEl) {
+          statusEl.className = 'sync-status-msg err';
+          statusEl.textContent = msg;
+        }
+        showToast('Live sync failed — check Data & Sync');
+      }
     } finally {
       if (spin) spin.classList.remove('spinning');
     }
@@ -1773,7 +1785,7 @@
     // Data Hub & Modals
     $('#open-data-hub-btn').addEventListener('click', () => openDataHub(false));
     $('#welcome-sync-btn').addEventListener('click', () => openDataHub(true));
-    $('#quick-sync-btn').addEventListener('click', runLiveSync);
+    $('#quick-sync-btn').addEventListener('click', () => runLiveSync({ silent: false }));
     $('#show-script-guide-btn').addEventListener('click', () => {
       const d = $('#script-guide-details');
       d.open = !d.open;
@@ -1877,8 +1889,20 @@
     renderApp();
 
     if (shouldAutoSync) {
-      runLiveSync();
+      runLiveSync({ silent: false });
+    } else if (state.syncConfig?.url) {
+      // Automatically pull fresh transactions silently whenever the app launches
+      runLiveSync({ silent: true });
     }
+
+    // Also auto-sync silently when switching back to the app (throttled to 30s)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.syncConfig?.url) {
+        if (Date.now() - lastAutoSyncAt > 30000) {
+          runLiveSync({ silent: true });
+        }
+      }
+    });
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
