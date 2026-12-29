@@ -1,112 +1,139 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="ghibli">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#4f7752" id="meta-theme-color" />
+  <meta name="theme-color" content="#567d57" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CoinQuest" />
-  <title>CoinQuest — Personal Finance Studio</title>
+  <title>CoinQuest — Ghibli Field Finance Journal</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Decorative atmospheric layer (changes per theme) -->
-  <div class="theme-backdrop" aria-hidden="true">
-    <div class="ghibli-cloud cloud-1"></div>
-    <div class="ghibli-cloud cloud-2"></div>
-    <div class="pixel-stars"></div>
-    <div class="anime-speedlines"></div>
+  <!-- Custom Full-Page Photo Wallpaper Layer (user-uploaded, private in IndexedDB) -->
+  <div class="wallpaper-layer hidden" id="wallpaper-layer" aria-hidden="true">
+    <div class="wallpaper-img" id="wallpaper-img"></div>
+    <div class="wallpaper-veil" id="wallpaper-veil"></div>
   </div>
 
-  <!-- Sticky Top App Bar -->
+  <!-- Ghibli Watercolor Atmospheric Backdrop + Paper Grain -->
+  <div class="ghibli-backdrop" aria-hidden="true">
+    <div class="ghibli-cloud cloud-1"></div>
+    <div class="ghibli-cloud cloud-2"></div>
+    <div class="ghibli-cloud cloud-3"></div>
+    <div class="paper-grain"></div>
+  </div>
+
+  <!-- Sticky Storybook Top Bar -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-emblem" id="brand-emblem" aria-hidden="true">🌿</div>
+        <img class="brand-emblem" src="./icons/icon.svg" alt="" width="42" height="42" />
         <div class="brand-text">
-          <h1 class="brand-title" id="brand-title">CoinQuest</h1>
-          <span class="brand-subtitle" id="dataset-status">No data loaded · Private local mode</span>
+          <h1 class="brand-title">CoinQuest</h1>
+          <span class="brand-subtitle" id="dataset-status">Private Ghibli Finance Journal</span>
         </div>
       </div>
 
       <div class="topbar-controls">
-        <!-- Live Theme Switcher -->
-        <div class="theme-switcher" role="group" aria-label="Choose artistic theme">
-          <button class="theme-btn active" data-theme-pick="ghibli" title="Studio Ghibli Meadow">
-            <span class="theme-ico">🌿</span><span class="theme-label">Ghibli</span>
-          </button>
-          <button class="theme-btn" data-theme-pick="pixel" title="16-bit Pixel RPG Ledger">
-            <span class="theme-ico">👾</span><span class="theme-label">Pixel RPG</span>
-          </button>
-          <button class="theme-btn" data-theme-pick="anime" title="Anime Manga Pop">
-            <span class="theme-ico">⚡</span><span class="theme-label">Anime</span>
-          </button>
-          <button class="theme-btn" data-theme-pick="studio" title="Clean Looker Studio Style">
-            <span class="theme-ico">📐</span><span class="theme-label">Studio</span>
-          </button>
-        </div>
-
-        <div class="action-group">
-          <button class="btn btn-icon-only hidden" id="quick-sync-btn" title="Sync live from Google Sheets">
-            <span class="sync-spin">↻</span>
-          </button>
-          <button class="btn btn-primary" id="open-data-hub-btn">
-            <span>⇄</span><span>Data &amp; Sync</span>
-          </button>
-        </div>
+        <button class="btn btn-icon-only hidden" id="quick-sync-btn" title="Sync live from Google Sheets">
+          <span class="sync-spin">↻</span>
+        </button>
+        <button class="btn btn-secondary" id="open-studio-btn" title="Photos, Covers & Wallpaper">
+          <span>🖼️</span><span class="btn-label-hide-xs">Photos &amp; Backdrop</span>
+        </button>
+        <button class="btn btn-primary" id="open-data-hub-btn">
+          <span>⇄</span><span>Data &amp; Sync</span>
+        </button>
       </div>
     </div>
 
-    <!-- Second bar: Month switcher + Section jump tabs -->
+    <!-- Second bar: Month Switcher + Section Jump Tabs -->
     <div class="subbar">
       <div class="month-pills" id="month-pills" role="tablist" aria-label="Select Month"></div>
       <div class="view-pills" id="view-pills" role="tablist" aria-label="Dashboard sections">
-        <button class="view-pill active" data-view="all">All Panels</button>
-        <button class="view-pill" data-view="core">Report</button>
+        <button class="view-pill active" data-view="all">All</button>
+        <button class="view-pill" data-view="core">Journal</button>
+        <button class="view-pill" data-view="memories">Memories</button>
         <button class="view-pill" data-view="budgets">Budgets</button>
         <button class="view-pill" data-view="cards">Cards</button>
-        <button class="view-pill" data-view="cashflow">Cashflow</button>
+        <button class="view-pill" data-view="cashflow">Bridge</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Empty / Welcome Onboarding State -->
+    <!-- Empty / Welcome Storybook State -->
     <section class="empty-state hidden" id="empty-state">
       <div class="empty-card">
-        <div class="empty-art" id="empty-art">🍃✨</div>
-        <h2 id="empty-heading">Welcome to CoinQuest</h2>
-        <p class="empty-lead">
-          Your finances stay <strong>100% private in your browser</strong> — nothing is ever uploaded to GitHub or external servers.
-          Load your <code>My_Finance_Tracker</code> data via CSV, JSON bundle, or connect your private Google Apps Script for 1-tap iPhone refresh.
-        </p>
-        <div class="empty-actions">
-          <label class="btn btn-primary btn-lg file-label">
-            <span>📂</span><span>Import CSV / JSON Bundle</span>
-            <input type="file" id="welcome-file-input" accept=".csv,.json,text/csv,application/json" multiple hidden />
-          </label>
-          <button class="btn btn-secondary btn-lg" id="welcome-sync-btn">
-            <span>☁️</span><span>Connect Live Google Sheet</span>
-          </button>
-          <button class="btn btn-ghost btn-lg" id="welcome-demo-btn">
-            <span>🎮</span><span>Try Sample Demo Data</span>
-          </button>
+        <div class="empty-banner">
+          <img src="./assets/ghibli-meadow-hero.svg" alt="Sunlit Ghibli countryside meadow" />
         </div>
-        <div class="dropzone" id="welcome-dropzone">
-          Drop <code>sheet1.csv</code>, <code>budgets.csv</code>, or <code>my-finance-tracker-bundle.json</code> anywhere here
+        <div class="empty-content">
+          <span class="storybook-kicker">FIELD FINANCE JOURNAL</span>
+          <h2>Welcome to CoinQuest</h2>
+          <p class="empty-lead">
+            Your numbers and photos stay <strong>100% private on this device</strong> (stored durably in IndexedDB).
+            Connect your <code>My_Finance_Tracker</code> Google Sheet for automatic live sync, or import a CSV / JSON bundle.
+          </p>
+          <div class="empty-actions">
+            <button class="btn btn-primary btn-lg" id="welcome-sync-btn">
+              <span>☁️</span><span>Connect Live Google Sheet</span>
+            </button>
+            <label class="btn btn-secondary btn-lg file-label">
+              <span>📂</span><span>Import CSV / JSON</span>
+              <input type="file" id="welcome-file-input" accept=".csv,.json,text/csv,application/json" multiple hidden />
+            </label>
+            <button class="btn btn-ghost btn-lg" id="welcome-demo-btn">
+              <span>🌿</span><span>Preview Sample Journal</span>
+            </button>
+          </div>
+          <div class="dropzone" id="welcome-dropzone">
+            Drop <code>sheet1.csv</code>, <code>budgets.csv</code>, or <code>my-finance-tracker-bundle.json</code> here
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Main Dashboard Content -->
     <div id="dashboard-root" class="hidden">
+      <!-- Hero Storybook Postcard (Per-Month Cover Photo + Editable Journal Note) -->
+      <section class="hero-postcard" id="hero-postcard" data-panel-group="core">
+        <img class="hero-cover-img" id="hero-cover-img" src="./assets/ghibli-meadow-hero.svg" alt="Monthly journal cover" />
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <div class="hero-top-bar">
+          <span class="postage-stamp" id="hero-stamp">DEC 2026 · 0 ENTRIES</span>
+          <div class="hero-cover-actions">
+            <label class="btn btn-glass btn-xs file-label" title="Upload a cover photo for this month">
+              <span>📷</span><span>Change Cover</span>
+              <input type="file" id="hero-cover-input" accept="image/*" hidden />
+            </label>
+            <button class="btn btn-glass btn-xs hidden" id="hero-cover-reset-btn" title="Restore painted Ghibli meadow">
+              ↺ Meadow Art
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-bottom">
+          <h2 class="hero-month-heading" id="hero-month-heading">December 2026</h2>
+          <div class="hero-caption-row">
+            <p class="hero-caption" id="hero-caption" title="Tap to edit your note for this month">
+              Cozy feasts, winter breezes &amp; little everyday joys
+            </p>
+            <button class="btn-inline-edit" id="edit-caption-btn" title="Edit journal note">✎</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Active Cross-Filter Banner -->
       <section class="filter-bar hidden" id="active-filter-bar" aria-live="polite">
         <div class="filter-bar-left">
@@ -119,12 +146,12 @@
         </div>
       </section>
 
-      <!-- KPI Hero Cards (3 Looker Studio Scorecards + MoM Delta) -->
+      <!-- Postage-Stamp Botanical KPI Cards -->
       <section class="kpi-grid" id="kpi-section" data-panel-group="core">
-        <article class="card kpi-card kpi-income" id="kpi-income-card">
+        <article class="card stamp-card kpi-card kpi-income">
           <div class="kpi-top">
-            <span class="kpi-label" data-label-key="income">Income Amount</span>
-            <span class="kpi-icon" aria-hidden="true">💰</span>
+            <span class="kpi-label">Harvest Income</span>
+            <span class="kpi-seal" aria-hidden="true">🌾</span>
           </div>
           <div class="kpi-value" id="kpi-income-val">HK$0.00</div>
           <div class="kpi-foot">
@@ -133,10 +160,10 @@
           </div>
         </article>
 
-        <article class="card kpi-card kpi-expense" id="kpi-expense-card">
+        <article class="card stamp-card kpi-card kpi-expense">
           <div class="kpi-top">
-            <span class="kpi-label" data-label-key="expense">Expense Amount</span>
-            <span class="kpi-icon" aria-hidden="true">🔥</span>
+            <span class="kpi-label">Journey Spend</span>
+            <span class="kpi-seal" aria-hidden="true">🏮</span>
           </div>
           <div class="kpi-value" id="kpi-expense-val">HK$0.00</div>
           <div class="kpi-foot">
@@ -145,10 +172,10 @@
           </div>
         </article>
 
-        <article class="card kpi-card kpi-net" id="kpi-net-card">
+        <article class="card stamp-card kpi-card kpi-net">
           <div class="kpi-top">
-            <span class="kpi-label" data-label-key="net">Net Expense</span>
-            <span class="kpi-icon" aria-hidden="true">🛡️</span>
+            <span class="kpi-label">True Net Spend</span>
+            <span class="kpi-seal" aria-hidden="true">🍃</span>
           </div>
           <div class="kpi-value" id="kpi-net-val">HK$0.00</div>
           <div class="kpi-foot">
@@ -158,14 +185,13 @@
         </article>
       </section>
 
-      <!-- Core Looker Studio Charts Grid (Donut + Daily Trend) -->
+      <!-- Core Charts Grid: Meadow Category Map + Sunlit Rolling-Hills Daily Chart -->
       <section class="charts-grid" data-panel-group="core">
-        <!-- Category Donut Chart -->
         <article class="card panel-card donut-panel">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title" data-label-key="donutTitle">Spend by Category</h2>
-              <p class="panel-hint">Tap any slice or category to inspect its transactions</p>
+              <h2 class="panel-title">Meadow Category Map</h2>
+              <p class="panel-hint">Tap any slice or category to inspect its receipts</p>
             </div>
             <button class="btn btn-xs btn-ghost hidden" id="clear-cat-btn">Reset slice</button>
           </div>
@@ -175,15 +201,14 @@
           </div>
         </article>
 
-        <!-- Daily Expense Area / Bar Chart -->
         <article class="card panel-card daily-panel">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title" data-label-key="dailyTitle">Daily Expense Timeline</h2>
-              <p class="panel-hint">Tap any date spike to drill into that day's receipts</p>
+              <h2 class="panel-title">Sunlit Hills · Daily Spend</h2>
+              <p class="panel-hint">Tap any hill peak or day to open that day's entries</p>
             </div>
             <div class="mini-toggle" role="group" aria-label="Chart style">
-              <button class="mini-toggle-btn active" data-daily-mode="area">Area</button>
+              <button class="mini-toggle-btn active" data-daily-mode="area">Hills</button>
               <button class="mini-toggle-btn" data-daily-mode="bar">Bars</button>
             </div>
           </div>
@@ -192,7 +217,7 @@
         </article>
       </section>
 
-      <!-- Instant Drill-Down Spotlight Card (appears when clicking a Date or Category!) -->
+      <!-- Instant Drill-Down Spotlight Card -->
       <section class="card drilldown-spotlight hidden" id="drilldown-spotlight" data-panel-group="core">
         <div class="drilldown-head">
           <div>
@@ -207,11 +232,25 @@
         <div class="drilldown-list" id="drilldown-list"></div>
       </section>
 
-      <!-- Detailed Transactions Explorer (Looker Studio Table, Upgraded!) -->
+      <!-- Monthly Photo Memories Polaroid Strip -->
+      <section class="card panel-card memories-panel" id="memories-section" data-panel-group="memories">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Photo Memories Scrapbook</h2>
+            <p class="panel-hint" id="memories-hint">Attach meal, travel, or receipt photos to any transaction — stored privately on your device</p>
+          </div>
+          <button class="btn btn-sm btn-secondary" id="quick-add-memory-btn">
+            <span>📷</span><span>+ Add Memory</span>
+          </button>
+        </div>
+        <div class="polaroid-strip" id="polaroid-strip"></div>
+      </section>
+
+      <!-- Field Receipt Ledger (Transactions Explorer) -->
       <section class="card panel-card tx-panel" id="transactions-section" data-panel-group="core">
         <div class="panel-header tx-header">
           <div>
-            <h2 class="panel-title" data-label-key="txTitle">Transaction Ledger</h2>
+            <h2 class="panel-title">Field Receipt Ledger</h2>
             <p class="panel-hint" id="tx-count-summary">0 transactions</p>
           </div>
           <div class="scope-tabs" id="tx-scope-tabs" role="tablist">
@@ -253,11 +292,10 @@
           </table>
         </div>
 
-        <!-- Mobile-friendly card list (shown on small screens) -->
         <div class="tx-mobile-list" id="tx-mobile-list"></div>
 
         <div class="tx-pagination" id="tx-pagination">
-          <span class="page-info" id="tx-page-info">1 - 20 / 100</span>
+          <span class="page-info" id="tx-page-info">1 - 15 / 100</span>
           <div class="page-btns">
             <button class="btn btn-xs btn-ghost" id="tx-prev-btn">← Prev</button>
             <button class="btn btn-xs btn-ghost" id="tx-next-btn">Next →</button>
@@ -266,14 +304,14 @@
         </div>
       </section>
 
-      <!-- Budgets vs Actual Panel (from Budgets tab) -->
+      <!-- Monthly Harvest Budgets Panel -->
       <section class="card panel-card budgets-panel" id="budgets-section" data-panel-group="budgets">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title" data-label-key="budgetTitle">Budgets vs. Actual</h2>
+            <h2 class="panel-title">Monthly Harvest Budgets</h2>
             <p class="panel-hint" id="budget-subtitle">Monthly targets from your Budgets tab</p>
           </div>
-          <label class="rule-toggle" title="Toggle between your Budgets tab rules (net of paybacks, excl. foreign currency & PASMO, HK$500 Uber allowance) vs. Raw Gross Expense">
+          <label class="rule-toggle" title="Toggle between your Budgets tab rules vs. Raw Gross Expense">
             <input type="checkbox" id="budget-rules-toggle" checked />
             <span class="toggle-track"></span>
             <span class="toggle-text">Sheet Budget Rules</span>
@@ -285,14 +323,13 @@
         <p class="budget-footnote" id="budget-footnote"></p>
       </section>
 
-      <!-- Lower 2-Col Grid: Payment Methods & Cards + Cashflow & Net Expense Bridge -->
+      <!-- Lower 2-Col Grid: Cards & Cashflow Bridge -->
       <section class="lower-grid">
-        <!-- Payment Method & Card Breakdown -->
         <article class="card panel-card cards-panel" id="cards-section" data-panel-group="cards">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title" data-label-key="cardsTitle">Cards &amp; Payment Methods</h2>
-              <p class="panel-hint">Tap any card or method to filter transactions</p>
+              <h2 class="panel-title">Pouches &amp; Payment Cards</h2>
+              <p class="panel-hint">Tap any card or method to filter receipts</p>
             </div>
             <div class="mini-toggle" role="group" aria-label="Breakdown mode">
               <button class="mini-toggle-btn active" data-card-mode="account">Card / Account</button>
@@ -302,11 +339,10 @@
           <div class="hbar-list" id="cards-hbar-list"></div>
         </article>
 
-        <!-- Cashflow & Net Expense Bridge -->
         <article class="card panel-card cashflow-panel" id="cashflow-section" data-panel-group="cashflow">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title" data-label-key="cashflowTitle">Gross → Net Expense Bridge</h2>
+              <h2 class="panel-title">Gross → Net Spend Bridge</h2>
               <p class="panel-hint">How refunds, split-bill paybacks &amp; transfers lower your true spend</p>
             </div>
           </div>
@@ -317,7 +353,7 @@
     </div>
   </main>
 
-  <!-- Transaction Detail Modal -->
+  <!-- Transaction Detail + Photo Memory Modal -->
   <div class="modal-backdrop hidden" id="tx-modal" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
     <div class="modal-card">
       <div class="modal-head">
@@ -325,6 +361,90 @@
         <button class="btn btn-xs btn-ghost" data-close-modal="tx-modal">✕</button>
       </div>
       <div class="modal-body" id="tx-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Quick Add Photo Memory Modal -->
+  <div class="modal-backdrop hidden" id="add-memory-modal" role="dialog" aria-modal="true" aria-labelledby="add-memory-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="add-memory-title">📷 Add a Photo Memory</h3>
+        <button class="btn btn-xs btn-ghost" data-close-modal="add-memory-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hub-desc">Pick a transaction from this month and attach a photo from your library (auto-compressed privately in IndexedDB).</p>
+        <div class="form-grid">
+          <label class="field">
+            <span>Transaction</span>
+            <select id="memory-tx-select"></select>
+          </label>
+          <label class="field">
+            <span>Handwritten Caption (optional)</span>
+            <input type="text" id="memory-caption-input" placeholder="e.g. Best steak night in Causeway Bay!" maxlength="80" />
+          </label>
+          <label class="btn btn-primary file-label" style="width:100%;">
+            <span>📷 Choose Photo from Library</span>
+            <input type="file" id="memory-photo-input" accept="image/*" hidden />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photos & Backdrop Studio Modal (Wallpaper, Monthly Cover, Storage Meter) -->
+  <div class="modal-backdrop hidden" id="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studio-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h3 id="studio-modal-title">🖼️ Photos &amp; Ghibli Backdrop Studio</h3>
+        <button class="btn btn-xs btn-ghost" data-close-modal="studio-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="hub-section">
+          <h4>🌅 Full-Page Custom Wallpaper</h4>
+          <p class="hub-desc">Set any photo from your iPhone as a soft watercolor-tinted backdrop behind your entire ledger.</p>
+          <div class="hub-btn-row" style="margin-bottom:12px;">
+            <label class="btn btn-primary file-label">
+              <span>📷 Upload Wallpaper Photo</span>
+              <input type="file" id="wallpaper-file-input" accept="image/*" hidden />
+            </label>
+            <button class="btn btn-ghost hidden" id="clear-wallpaper-btn">↺ Reset to Watercolor Paper</button>
+          </div>
+          <div class="slider-grid" id="wallpaper-sliders">
+            <label class="slider-field">
+              <span>Soft Blur: <strong id="wp-blur-val">8px</strong></span>
+              <input type="range" id="wp-blur-range" min="0" max="24" value="8" />
+            </label>
+            <label class="slider-field">
+              <span>Parchment Veil (readability): <strong id="wp-veil-val">72%</strong></span>
+              <input type="range" id="wp-veil-range" min="30" max="92" value="72" />
+            </label>
+          </div>
+        </div>
+
+        <hr class="hub-divider" />
+
+        <div class="hub-section">
+          <h4>🏡 Monthly Cover Photo (<span id="studio-active-month">Dec 2026</span>)</h4>
+          <p class="hub-desc">Each month can have its own custom hero postcard photo, or keep the painted Ghibli hillside cottage.</p>
+          <div class="hub-btn-row">
+            <label class="btn btn-secondary file-label">
+              <span>📷 Set Cover for This Month</span>
+              <input type="file" id="studio-cover-input" accept="image/*" hidden />
+            </label>
+            <button class="btn btn-ghost" id="studio-cover-reset-btn">↺ Restore Meadow Art</button>
+          </div>
+        </div>
+
+        <hr class="hub-divider" />
+
+        <div class="hub-section">
+          <h4>💾 Private On-Device Photo Storage</h4>
+          <p class="hub-desc" id="storage-meter-text">Calculating photo storage...</p>
+          <div class="hub-btn-row">
+            <button class="btn btn-danger btn-sm" id="clear-photos-btn">🗑 Remove All Saved Photos</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -336,11 +456,10 @@
         <button class="btn btn-xs btn-ghost" data-close-modal="data-hub-modal">✕</button>
       </div>
       <div class="modal-body">
-        <!-- Section 1: Live Apps Script Sync -->
         <div class="hub-section">
-          <h4>☁️ 1-Tap Live Sync (Google Apps Script)</h4>
+          <h4>☁️ Live Sync (Google Apps Script)</h4>
           <p class="hub-desc">
-            Deploy the tiny <code>apps-script/Code.gs</code> script inside your <code>My_Finance_Tracker</code> Google Sheet once, paste your private Web App URL &amp; secret token below, and tap Sync anytime on iPhone or Mac.
+            Paste your Apps Script Web App <code>/exec</code> URL and secret token once — CoinQuest automatically pulls new Apple Pay &amp; Gmail transactions whenever you open it.
           </p>
           <div class="form-grid">
             <label class="field">
@@ -354,28 +473,27 @@
           </div>
           <div class="hub-btn-row">
             <button class="btn btn-primary" id="save-and-sync-btn">↻ Save &amp; Sync Now</button>
-            <button class="btn btn-ghost" id="show-script-guide-btn">📜 View Setup Guide</button>
+            <button class="btn btn-ghost" id="show-script-guide-btn">📜 Setup Guide</button>
           </div>
           <div class="sync-status-msg hidden" id="sync-status-msg"></div>
 
           <details class="script-details" id="script-guide-details">
-            <summary>4-step Google Apps Script setup</summary>
+            <summary>Quick Apps Script setup</summary>
             <ol class="guide-steps">
-              <li>Open <strong>My_Finance_Tracker</strong> in Google Sheets → click <strong>Extensions → Apps Script</strong>.</li>
-              <li>Paste the contents of <code>apps-script/Code.gs</code> and set your own <code>SECRET_TOKEN</code>.</li>
-              <li>Click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em> — protected by your secret token).</li>
-              <li>Copy the Web App URL and paste it above along with your token!</li>
+              <li>Open <strong>My_Finance_Tracker</strong> → <strong>Extensions → Apps Script</strong>.</li>
+              <li>Ensure <code>?action=coinquest</code> routes to <code>handleCoinQuestSync_</code> and your token is saved in Script Properties (<code>COINQUEST_TOKEN</code>).</li>
+              <li>Click <strong>Deploy → Manage deployments → Edit → New version → Deploy</strong>.</li>
+              <li>Paste your <code>/exec</code> URL and token above, then tap <strong>Save &amp; Sync Now</strong>.</li>
             </ol>
           </details>
         </div>
 
         <hr class="hub-divider" />
 
-        <!-- Section 2: Local CSV / JSON Import -->
         <div class="hub-section">
-          <h4>📂 Local Import (Private Browser Storage)</h4>
+          <h4>📂 Local Import &amp; Backup</h4>
           <p class="hub-desc">
-            Import your exported <code>my-finance-tracker-bundle.json</code> (contains both Sheet1 &amp; Budgets), or upload <code>sheet1.csv</code> and <code>budgets.csv</code> directly.
+            Import <code>my-finance-tracker-bundle.json</code> or CSV files directly into private browser storage.
           </p>
           <div class="hub-btn-row">
             <label class="btn btn-secondary file-label">
@@ -383,11 +501,20 @@
               <input type="file" id="hub-file-input" accept=".csv,.json,text/csv,application/json" multiple hidden />
             </label>
             <button class="btn btn-ghost" id="export-bundle-btn">⬇ Export JSON Backup</button>
-            <button class="btn btn-ghost" id="load-demo-btn">🎮 Load Sample Demo</button>
-            <button class="btn btn-danger" id="clear-data-btn">🗑 Clear Local Data</button>
+            <button class="btn btn-ghost" id="load-demo-btn">🌿 Sample Journal</button>
+            <button class="btn btn-danger" id="clear-data-btn">🗑 Clear Ledger Data</button>
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Full-Size Photo Viewing -->
+  <div class="modal-backdrop hidden" id="lightbox-modal" role="dialog" aria-modal="true">
+    <div class="lightbox-wrap">
+      <button class="btn btn-glass lightbox-close" data-close-modal="lightbox-modal">✕ Close</button>
+      <img id="lightbox-img" src="" alt="Transaction memory photo" />
+      <p class="lightbox-caption" id="lightbox-caption"></p>
     </div>
   </div>
 
@@ -395,7 +522,7 @@
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <footer class="app-footer">
-    <span>CoinQuest · 100% client-side private finance studio · Tip: On iPhone Safari tap <strong>Share → Add to Home Screen</strong></span>
+    <span>CoinQuest · Studio Ghibli Field Finance Journal · 100% private on-device storage</span>
   </footer>
 
   <script src="./app.js"></script>
