@@ -1854,11 +1854,31 @@
   // =========================================================================
   // Boot
   // =========================================================================
+  function consumeSetupHash() {
+    if (!location.hash || !location.hash.startsWith('#setup=')) return false;
+    try {
+      const params = new URLSearchParams(location.hash.slice('#setup='.length));
+      const url = (params.get('url') || '').trim();
+      const token = (params.get('token') || '').trim();
+      history.replaceState(null, '', location.pathname + location.search);
+      if (url) {
+        saveSyncConfig({ url, token });
+        return true;
+      }
+    } catch {}
+    return false;
+  }
+
   function init() {
     wireEvents();
     state.data = loadStoredData();
     applyTheme(state.theme);
+    const shouldAutoSync = consumeSetupHash();
     renderApp();
+
+    if (shouldAutoSync) {
+      runLiveSync();
+    }
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
