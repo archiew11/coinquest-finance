@@ -9,6 +9,10 @@
   const STORAGE_DATA_KEY = 'coinquest_data_v1';
   const STORAGE_THEME_KEY = 'coinquest_theme_v1';
   const STORAGE_SYNC_KEY = 'coinquest_sync_v1';
+  const IDB_NAME = 'coinquest-durable-db';
+  const IDB_STORE = 'kv';
+  const USER_CACHE_NAME = 'coinquest-user-state';
+  const USER_CACHE_KEY = './__coinquest_state.json';
 
   const NON_EXPENSE_CATS = new Set(['Income', 'Internal Transfer', 'Transfer']);
   const NET_EXCLUDED_CATS = new Set(['Income', 'Internal Transfer']);
@@ -103,7 +107,7 @@
 
   // App State
   const state = {
-    theme: localStorage.getItem(STORAGE_THEME_KEY) || 'ghibli',
+    theme: (() => { try { return localStorage.getItem(STORAGE_THEME_KEY) || 'ghibli'; } catch { return 'ghibli'; } })(),
     data: null, // { source, exportedAt, transactions: [], budgets: [] }
     selectedMonth: null, // 'YYYY-MM' or 'ALL' (null auto-selects Dec 2026 / latest)
     activeView: 'all', // 'all' | 'core' | 'budgets' | 'cards' | 'cashflow'
@@ -132,23 +136,118 @@
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
+  function safeLSGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function safeLSSet(key, val) {
+    try { localStorage.setItem(key, val); } catch {}
+  }
+  function safeLSRemove(key) {
+    try { localStorage.removeItem(key); } catch {}
+  }
+
+  // Durable IndexedDB helpers (survives iOS PWA force-swipe much better than localStorage)
+  function openIDB() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') return reject(new Error('No IDB'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbSet(key, val) {
+    try {
+      const db = await openIDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch {}
+  }
+
+  async function idbGet(key) {
+    try {
+      const db = await openIDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  async function idbDel(key) {
+    try {
+      const db = await openIDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch {}
+  }
+
+  // Secondary durable mirror in Cache API (survives iOS WebClip quirks)
+  async function saveStateCacheMirror() {
+    try {
+      if (typeof caches === 'undefined') return;
+      const cache = await caches.open(USER_CACHE_NAME);
+      const snapshot = {
+        theme: state.theme,
+        syncConfig: state.syncConfig || {},
+        data: state.data || null,
+      };
+      const res = new Response(JSON.stringify(snapshot), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+      await cache.put(USER_CACHE_KEY, res);
+    } catch {}
+  }
+
+  async function loadStateCacheMirror() {
+    try {
+      if (typeof caches === 'undefined') return null;
+      const cache = await caches.open(USER_CACHE_NAME);
+      const res = await cache.match(USER_CACHE_KEY);
+      if (!res) return null;
+      return await res.json();
+    } catch {
+      return null;
+    }
+  }
+
   function loadSyncConfig() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_SYNC_KEY) || '{}');
+      return JSON.parse(safeLSGet(STORAGE_SYNC_KEY) || '{}');
     } catch {
       return {};
     }
   }
 
   function saveSyncConfig(cfg) {
-    state.syncConfig = cfg;
-    localStorage.setItem(STORAGE_SYNC_KEY, JSON.stringify(cfg));
+    state.syncConfig = cfg || {};
+    safeLSSet(STORAGE_SYNC_KEY, JSON.stringify(state.syncConfig));
+    idbSet(STORAGE_SYNC_KEY, state.syncConfig);
+    saveStateCacheMirror();
     updateQuickSyncButton();
   }
 
   function loadStoredData() {
     try {
-      const raw = localStorage.getItem(STORAGE_DATA_KEY);
+      const raw = safeLSGet(STORAGE_DATA_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.transactions)) return parsed;
@@ -160,7 +259,66 @@
 
   function saveStoredData(bundle) {
     state.data = normalizeBundle(bundle);
-    localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(state.data));
+    safeLSSet(STORAGE_DATA_KEY, JSON.stringify(state.data));
+    idbSet(STORAGE_DATA_KEY, state.data);
+    saveStateCacheMirror();
+  }
+
+  async function hydrateDurableStorage() {
+    let restoredSomething = false;
+
+    // 1. Try IndexedDB first if localStorage is missing syncConfig or data
+    const [idbTheme, idbSync, idbData] = await Promise.all([
+      idbGet(STORAGE_THEME_KEY),
+      idbGet(STORAGE_SYNC_KEY),
+      idbGet(STORAGE_DATA_KEY),
+    ]);
+
+    let mirror = null;
+    if (!state.data && !idbData) {
+      mirror = await loadStateCacheMirror();
+    } else if (!state.syncConfig?.url && !idbSync?.url) {
+      mirror = await loadStateCacheMirror();
+    }
+
+    const bestTheme = safeLSGet(STORAGE_THEME_KEY) || idbTheme || mirror?.theme;
+    if (bestTheme && bestTheme !== state.theme && THEMES[bestTheme]) {
+      state.theme = bestTheme;
+      safeLSSet(STORAGE_THEME_KEY, bestTheme);
+      restoredSomething = true;
+    }
+
+    if (!state.syncConfig?.url) {
+      const recoveredSync = (idbSync && idbSync.url) ? idbSync : (mirror?.syncConfig?.url ? mirror.syncConfig : null);
+      if (recoveredSync) {
+        state.syncConfig = recoveredSync;
+        safeLSSet(STORAGE_SYNC_KEY, JSON.stringify(recoveredSync));
+        restoredSomething = true;
+      }
+    }
+
+    if (!state.data) {
+      const recoveredData = (idbData && Array.isArray(idbData.transactions))
+        ? idbData
+        : (mirror?.data && Array.isArray(mirror.data.transactions) ? mirror.data : null);
+      if (recoveredData) {
+        state.data = normalizeBundle(recoveredData);
+        safeLSSet(STORAGE_DATA_KEY, JSON.stringify(state.data));
+        restoredSomething = true;
+      }
+    }
+
+    // Backfill durable stores if data only existed in localStorage
+    if (state.syncConfig?.url && !idbSync?.url) {
+      idbSet(STORAGE_SYNC_KEY, state.syncConfig);
+      saveStateCacheMirror();
+    }
+    if (state.data && !idbData) {
+      idbSet(STORAGE_DATA_KEY, state.data);
+      saveStateCacheMirror();
+    }
+
+    return restoredSomething;
   }
 
   function escapeHtml(str) {
@@ -395,7 +553,9 @@
   function applyTheme(themeKey) {
     if (!THEMES[themeKey]) themeKey = 'ghibli';
     state.theme = themeKey;
-    localStorage.setItem(STORAGE_THEME_KEY, themeKey);
+    safeLSSet(STORAGE_THEME_KEY, themeKey);
+    idbSet(STORAGE_THEME_KEY, themeKey);
+    saveStateCacheMirror();
     document.documentElement.setAttribute('data-theme', themeKey);
 
     const cfg = THEMES[themeKey];
@@ -1584,6 +1744,7 @@
       }
       renderApp();
       if (!silent) {
+        $('#data-hub-modal').classList.add('hidden');
         showToast(`Live sync complete (${newCount} rows)`);
       } else if (newCount !== prevCount) {
         const diff = newCount - prevCount;
@@ -1812,8 +1973,10 @@
     $('#export-bundle-btn').addEventListener('click', exportBundleJSON);
 
     $('#clear-data-btn').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_DATA_KEY);
+      safeLSRemove(STORAGE_DATA_KEY);
+      idbDel(STORAGE_DATA_KEY);
       state.data = null;
+      saveStateCacheMirror();
       clearAllFilters();
       $('#data-hub-modal').classList.add('hidden');
       renderApp();
@@ -1881,12 +2044,23 @@
     return false;
   }
 
-  function init() {
+  async function init() {
     wireEvents();
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+
     state.data = loadStoredData();
     applyTheme(state.theme);
     const shouldAutoSync = consumeSetupHash();
     renderApp();
+
+    // Recover from IndexedDB / Cache API if iOS dropped localStorage on force-swipe
+    const recovered = await hydrateDurableStorage();
+    if (recovered) {
+      applyTheme(state.theme);
+      renderApp();
+    }
 
     if (shouldAutoSync) {
       runLiveSync({ silent: false });
