@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coinquest-shell-v6';
+const CACHE_NAME = 'coinquest-shell-v8';
 const KEEP_CACHES = new Set([CACHE_NAME, 'coinquest-user-state']);
 const SHELL_ASSETS = [
   './',
@@ -6,7 +6,8 @@ const SHELL_ASSETS = [
   './styles.css',
   './app.js',
   './manifest.json',
-  './icons/icon.svg'
+  './icons/icon.svg',
+  './assets/ghibli-meadow-hero.svg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -30,7 +31,6 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) {
     return;
   }
-  // Network-first so GitHub Pages updates apply immediately; fallback to cache offline
   event.respondWith(
     fetch(event.request)
       .then((response) => {
