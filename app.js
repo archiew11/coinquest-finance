@@ -1546,13 +1546,24 @@
     }
 
     try {
-      const sep = url.includes('?') ? '&' : '?';
-      const target = token ? `${url}${sep}token=${encodeURIComponent(token)}` : url;
-      const res = await fetch(target, { method: 'GET', redirect: 'follow' });
+      const targetUrl = new URL(url);
+      if (!targetUrl.searchParams.has('action')) {
+        targetUrl.searchParams.set('action', 'coinquest');
+      }
+      if (token) {
+        targetUrl.searchParams.set('token', token);
+      }
+      const res = await fetch(targetUrl.toString(), { method: 'GET', redirect: 'follow' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const payload = await res.json();
       if (payload.error) throw new Error(payload.error);
-      if (!Array.isArray(payload.transactions)) throw new Error('Unexpected response format');
+      if (payload.status === 'error' && payload.message) throw new Error(payload.message);
+      if (!Array.isArray(payload.transactions)) {
+        if (payload.byCategory || payload.grossExpenseHKD !== undefined) {
+          throw new Error('Connected to old deployment version! In Apps Script, click Deploy -> Manage deployments -> Edit -> Version: New version -> Deploy.');
+        }
+        throw new Error('Unexpected response format');
+      }
 
       saveStoredData({
         source: payload.source || 'My_Finance_Tracker (Live)',
