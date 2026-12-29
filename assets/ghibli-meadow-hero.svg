@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Sunlit Ghibli afternoon sky -->
+    <linearGradient id="sky" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0%" stop-color="#6fa6c7"/>
+      <stop offset="42%" stop-color="#a7cde0"/>
+      <stop offset="76%" stop-color="#e5e4cf"/>
+      <stop offset="100%" stop-color="#f7ebd2"/>
+    </linearGradient>
+
+    <!-- Warm golden sun glow -->
+    <radialGradient id="sunGlow" cx="76%" cy="22%" r="38%">
+      <stop offset="0%" stop-color="#fff8dc" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#fce5a6" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#fce5a6" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Distant misty mountain -->
+    <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c9db2"/>
+      <stop offset="100%" stop-color="#a6bcc4"/>
+    </linearGradient>
+
+    <!-- Mid hillside -->
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7ca372"/>
+      <stop offset="100%" stop-color="#587e55"/>
+    </linearGradient>
+
+    <!-- Foreground sunlit meadow -->
+    <linearGradient id="hillFront" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#98ba6d"/>
+      <stop offset="55%" stop-color="#6b9358"/>
+      <stop offset="100%" stop-color="#486d46"/>
+    </linearGradient>
+
+    <!-- Winding sunlit path -->
+    <linearGradient id="stonePath" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0dfc0"/>
+      <stop offset="100%" stop-color="#d4b98d"/>
+    </linearGradient>
+
+    <!-- Billowing Ghibli cloud shading -->
+    <linearGradient id="cloudGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffef9"/>
+      <stop offset="72%" stop-color="#f6efe1"/>
+      <stop offset="100%" stop-color="#dce4e6"/>
+    </linearGradient>
+
+    <!-- Soft watercolor blur & paper grain -->
+    <filter id="softCloud" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+    <filter id="warmGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="paperGrain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.24  0 0 0 0.065 0"/>
+    </filter>
+  </defs>
+
+  <!-- Sky & Golden Sun Glow -->
+  <rect width="1200" height="420" fill="url(#sky)"/>
+  <rect width="1200" height="420" fill="url(#sunGlow)"/>
+  <circle cx="912" cy="88" r="34" fill="#fffdf0" opacity="0.88" filter="url(#warmGlow)"/>
+
+  <!-- Towering Ghibli Cumulus Clouds -->
+  <g fill="url(#cloudGrad)" opacity="0.93" filter="url(#softCloud)">
+    <!-- Left towering cloud bank -->
+    <circle cx="150" cy="148" r="56"/>
+    <circle cx="210" cy="118" r="72"/>
+    <circle cx="278" cy="138" r="54"/>
+    <circle cx="326" cy="162" r="42"/>
+    <ellipse cx="220" cy="172" rx="155" ry="42"/>
+    <!-- Center-right drifting cloud -->
+    <circle cx="630" cy="112" r="44"/>
+    <circle cx="678" cy="96" r="56"/>
+    <circle cx="732" cy="114" r="42"/>
+    <ellipse cx="682" cy="130" rx="108" ry="28"/>
+    <!-- Far right airy cloud -->
+    <circle cx="1040" cy="132" r="48"/>
+    <circle cx="1098" cy="112" r="60"/>
+    <circle cx="1152" cy="138" r="46"/>
+    <ellipse cx="1095" cy="152" rx="115" ry="30"/>
+  </g>
+
+  <!-- Distant Misty Mountain Range -->
+  <path d="M0,260 Q140,188 280,224 T600,208 T920,230 T1200,196 L1200,420 L0,420 Z" fill="url(#mtnFar)" opacity="0.72"/>
+  <path d="M0,282 Q210,225 430,255 T840,236 T1200,264 L1200,420 L0,420 Z" fill="#88a99e" opacity="0.65"/>
+
+  <!-- Mid Rolling Pasture -->
+  <path d="M0,286 Q240,232 520,274 T1020,248 Q1120,244 1200,262 L1200,420 L0,420 Z" fill="url(#hillMid)"/>
+
+  <!-- Soft sunbeam wash on mid-hill -->
+  <ellipse cx="835" cy="285" rx="230" ry="48" fill="#dbe29a" opacity="0.28"/>
+
+  <!-- Cozy Terracotta-Roofed Ghibli Hillside Cottage (right-center) -->
+  <g transform="translate(795, 198)">
+    <!-- Soft cottage shadow -->
+    <ellipse cx="68" cy="94" rx="84" ry="14" fill="#355236" opacity="0.32"/>
+    <!-- Gentle chimney smoke -->
+    <g fill="#fffdf6" opacity="0.58" filter="url(#softCloud)">
+      <circle cx="108" cy="-12" r="8"/>
+      <circle cx="116" cy="-26" r="11"/>
+      <circle cx="128" cy="-42" r="14"/>
+    </g>
+    <!-- Chimney -->
+    <rect x="98" y="2" width="16" height="32" rx="2" fill="#c9b497" stroke="#6b5442" stroke-width="1.6"/>
+    <rect x="95" y="0" width="22" height="6" rx="1.5" fill="#b4593e"/>
+    <!-- Cream plaster cottage walls -->
+    <rect x="18" y="38" width="98" height="54" rx="2" fill="#f7ecd4" stroke="#6b5442" stroke-width="1.8"/>
+    <!-- Shaded side wall -->
+    <rect x="86" y="38" width="30" height="54" fill="#e5d4b3"/>
+    <!-- Half-timber wooden beams -->
+    <line x1="18" y1="54" x2="116" y2="54" stroke="#8a6a4f" stroke-width="2"/>
+    <line x1="50" y1="38" x2="50" y2="92" stroke="#8a6a4f" stroke-width="1.6"/>
+    <!-- Terracotta pitched roof -->
+    <polygon points="8,42 67,8 126,42" fill="#cf6746" stroke="#6b3828" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="67,8 126,42 98,42" fill="#b55234"/>
+    <!-- Warm glowing arched windows -->
+    <rect x="30" y="62" width="14" height="16" rx="7" fill="#ffd978" stroke="#6b5442" stroke-width="1.5"/>
+    <rect x="64" y="62" width="16" height="16" rx="3" fill="#ffd978" stroke="#6b5442" stroke-width="1.5"/>
+    <line x1="72" y1="62" x2="72" y2="78" stroke="#6b5442" stroke-width="1.2"/>
+    <!-- Warm window halo -->
+    <circle cx="72" cy="70" r="16" fill="#ffe184" opacity="0.32" filter="url(#warmGlow)"/>
+    <!-- Cozy wooden door -->
+    <path d="M95,92 L95,70 Q101,64 107,70 L107,92 Z" fill="#8b5a3c" stroke="#573926" stroke-width="1.5"/>
+    <!-- Cypress & oak trees beside cottage -->
+    <ellipse cx="-8" cy="64" rx="14" ry="30" fill="#436b47"/>
+    <ellipse cx="4" cy="72" rx="12" ry="22" fill="#548052"/>
+    <circle cx="136" cy="66" r="22" fill="#4f7c4c"/>
+    <circle cx="150" cy="74" r="18" fill="#639154"/>
+    <rect x="134" y="82" width="5" height="12" fill="#6d4f38"/>
+  </g>
+
+  <!-- Foreground Lush Sunlit Meadow -->
+  <path d="M0,318 Q280,268 590,322 T1200,294 L1200,420 L0,420 Z" fill="url(#hillFront)"/>
+
+  <!-- Winding Stone Footpath toward Cottage -->
+  <path d="M510,420 C560,378 655,362 720,336 C772,316 820,305 845,292 C832,306 792,324 748,346 C690,374 612,390 578,420 Z" fill="url(#stonePath)" opacity="0.88"/>
+
+  <!-- Left Meadow Tree Cluster -->
+  <g opacity="0.92">
+    <circle cx="78" cy="285" r="46" fill="#497349"/>
+    <circle cx="118" cy="296" r="38" fill="#5f8b52"/>
+    <circle cx="42" cy="306" r="34" fill="#3c613e"/>
+    <circle cx="96" cy="272" r="24" fill="#85ad63" opacity="0.65"/>
+  </g>
+
+  <!-- Scattered Storybook Wildflowers & Meadow Grass -->
+  <g>
+    <!-- Buttercups & daisies -->
+    <circle cx="176" cy="348" r="3.5" fill="#fff7d6"/>
+    <circle cx="194" cy="364" r="3" fill="#ffd166"/>
+    <circle cx="242" cy="342" r="3.2" fill="#fffdf5"/>
+    <circle cx="288" cy="376" r="4" fill="#ffd166"/>
+    <circle cx="348" cy="356" r="3.2" fill="#f7b2b7"/>
+    <circle cx="412" cy="382" r="3.5" fill="#fff7d6"/>
+    <circle cx="678" cy="384" r="3.5" fill="#ffd166"/>
+    <circle cx="742" cy="368" r="3" fill="#fffdf5"/>
+    <circle cx="882" cy="358" r="3.5" fill="#f7b2b7"/>
+    <circle cx="944" cy="374" r="4" fill="#ffd166"/>
+    <circle cx="1018" cy="346" r="3.2" fill="#fffdf5"/>
+    <circle cx="1085" cy="366" r="3.8" fill="#ffd166"/>
+    <circle cx="1136" cy="342" r="3" fill="#fff7d6"/>
+  </g>
+
+  <!-- Tiny soaring birds in distance -->
+  <g fill="none" stroke="#4f6c78" stroke-width="1.6" stroke-linecap="round" opacity="0.65">
+    <path d="M440,126 Q446,120 452,126 Q458,120 464,126"/>
+    <path d="M474,114 Q479,109 484,114 Q489,109 494,114"/>
+    <path d="M510,134 Q514,130 518,134 Q522,130 526,134"/>
+  </g>
+
+  <!-- Subtle floating sunlit pollen / firefly motes -->
+  <g fill="#fff8d6" opacity="0.72">
+    <circle cx="290" cy="240" r="2.2"/>
+    <circle cx="485" cy="285" r="2.5"/>
+    <circle cx="640" cy="248" r="2"/>
+    <circle cx="968" cy="260" r="2.6"/>
+    <circle cx="1062" cy="296" r="2"/>
+  </g>
+
+  <!-- Warm bottom vignette for readable postcard caption -->
+  <linearGradient id="bottomShade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2b3828" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#243022" stop-opacity="0.46"/>
+  </linearGradient>
+  <rect y="270" width="1200" height="150" fill="url(#bottomShade)"/>
+
+  <!-- Watercolor paper grain overlay -->
+  <rect width="1200" height="420" filter="url(#paperGrain)" opacity="0.75"/>
+</svg>
