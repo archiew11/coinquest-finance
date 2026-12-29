@@ -1,0 +1,19 @@
+{
+  "name": "CoinQuest — Personal Finance Studio",
+  "short_name": "CoinQuest",
+  "description": "Artistic multi-theme personal finance dashboard with Looker Studio-style interactive drill-downs, budgets, and private browser storage.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f0e2",
+  "theme_color": "#4f6f52",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
