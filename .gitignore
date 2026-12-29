@@ -1,0 +1,5 @@
+# NEVER commit personal financial exports
+private-exports/
+*.csv
+*.local.json
+.DS_Store
