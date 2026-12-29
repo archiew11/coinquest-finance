@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coinquest-shell-v2';
+const CACHE_NAME = 'coinquest-shell-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -26,22 +26,19 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Never cache cross-origin sync endpoints (Apps Script, fonts network-first)
   if (url.origin !== self.location.origin) {
     return;
   }
+  // Network-first so GitHub Pages updates apply immediately; fallback to cache offline
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
