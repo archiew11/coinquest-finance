@@ -1562,7 +1562,8 @@
         if (payload.byCategory || payload.grossExpenseHKD !== undefined) {
           throw new Error('Connected to old deployment version! In Apps Script, click Deploy -> Manage deployments -> Edit -> Version: New version -> Deploy.');
         }
-        throw new Error('Unexpected response format');
+        const preview = JSON.stringify(payload).slice(0, 140);
+        throw new Error(`Unexpected response format (got: ${preview})`);
       }
 
       saveStoredData({
